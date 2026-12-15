@@ -23,9 +23,51 @@
       justify-content: center;
       padding: 24px 16px;
       font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Dropping Heart Particles Background */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart-particle {
+      position: absolute;
+      top: -10%;
+      color: #e07a8c;
+      opacity: 0;
+      user-select: none;
+      animation: dropHeart linear infinite;
+    }
+
+    @keyframes dropHeart {
+      0% {
+        transform: translateY(-10vh) translateX(0px) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.45;
+      }
+      50% {
+        transform: translateY(50vh) translateX(18px) rotate(12deg) scale(1);
+      }
+      88% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(110vh) translateX(-14px) rotate(-12deg) scale(0.95);
+        opacity: 0;
+      }
     }
 
     .app-wrapper {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 900px;
       display: flex;
@@ -241,6 +283,9 @@
 </head>
 <body>
 
+  <!-- Dropping Heart Particles -->
+  <div class="hearts-bg" id="hearts-bg"></div>
+
   <div class="app-wrapper">
     <!-- Camera Section -->
     <div class="booth-section">
@@ -280,6 +325,28 @@
   <canvas id="export-canvas" style="display: none;"></canvas>
 
   <script>
+    const heartsBg = document.getElementById('hearts-bg');
+    const heartShapes = ['♥', '♡'];
+    const heartColors = ['#e07a8c', '#d66b7e', '#f29cb0', '#c95b70'];
+
+    function createDroppingHearts() {
+      const totalHearts = 22;
+      for (let i = 0; i < totalHearts; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'heart-particle';
+        heart.textContent = heartShapes[i % heartShapes.length];
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.fontSize = `${14 + Math.random() * 18}px`;
+        heart.style.color = heartColors[i % heartColors.length];
+        const duration = 7 + Math.random() * 8;
+        heart.style.animationDuration = `${duration}s`;
+        heart.style.animationDelay = `${Math.random() * duration}s`;
+        heartsBg.appendChild(heart);
+      }
+    }
+
+    createDroppingHearts();
+
     const video = document.getElementById('webcam');
     const snapBtn = document.getElementById('snap-btn');
     const retakeLastBtn = document.getElementById('retake-last-btn');
