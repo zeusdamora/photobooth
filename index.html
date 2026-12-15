@@ -150,7 +150,7 @@
     #slot-2 { top: 50.34%; }
     #slot-3 { top: 71.77%; }
 
-    /* Countdown & Flash inside the active slot */
+    /* Subtle 20% Opacity Countdown Inside Active Frame */
     .slot-countdown {
       position: absolute;
       inset: 0;
@@ -158,11 +158,12 @@
       align-items: center;
       justify-content: center;
       font-family: 'Fredoka', sans-serif;
-      font-size: 3.5rem;
-      color: #fff;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      font-size: 4.5rem;
+      color: rgba(255, 255, 255, 0.2);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
       pointer-events: none;
       z-index: 4;
+      user-select: none;
     }
 
     .slot-flash {
@@ -353,7 +354,7 @@
       }
     }
 
-    // Trigger 10-second countdown then snap into activeSlot
+    // Trigger 10-second countdown inside the active slot
     snapBtn.addEventListener('click', () => {
       if (activeSlot === null || isCountingDown) return;
 
@@ -361,17 +362,14 @@
       snapBtn.disabled = true;
       let count = 10;
       countdownEl.textContent = count;
-      snapBtn.textContent = `${count}s...`;
 
       const timer = setInterval(() => {
         count--;
         if (count > 0) {
           countdownEl.textContent = count;
-          snapBtn.textContent = `${count}s...`;
         } else {
           clearInterval(timer);
           countdownEl.textContent = '';
-          snapBtn.textContent = 'Take Picture';
           takeSnapshot();
           isCountingDown = false;
         }
@@ -465,7 +463,6 @@
         statusText.textContent = `Picture ${activeSlot + 1} of 4`;
         snapBtn.style.display = 'inline-flex';
         snapBtn.disabled = false;
-        snapBtn.textContent = 'Take Picture';
       } else {
         statusText.textContent = 'Strip Complete!';
         snapBtn.style.display = 'none';
