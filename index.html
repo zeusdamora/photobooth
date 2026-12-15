@@ -178,7 +178,7 @@
       left: 8.14%;
       width: 83.72%;
       height: 19.95%;
-      background: #cce8f4;
+      background: #ffffff;
       overflow: hidden;
       z-index: 1;
       cursor: pointer;
@@ -267,7 +267,7 @@
         <div class="slot" id="slot-2" onclick="selectSlotToRetake(2)"><img id="img-2" alt="Slot 3" /></div>
         <div class="slot" id="slot-3" onclick="selectSlotToRetake(3)"><img id="img-3" alt="Slot 4" /></div>
         
-        <img src="ILYSB-2.png" class="strip-overlay" id="template-img" alt="ILYSB-2 Strip Frame" />
+        <img src="ILYSB-5-chromakey.png" class="strip-overlay" id="template-img" alt="ILYSB Strip Frame" />
       </div>
 
       <div class="action-buttons" id="done-actions" style="display: none;">
@@ -427,7 +427,7 @@
       doneActions.style.display = (filledCount === 4) ? 'flex' : 'none';
     }
 
-    // Composite all 4 photos + ILYSB-2.png overlay and trigger download
+    // Composite all 4 photos + ILYSB-5-chromakey.png overlay and trigger download
     downloadBtn.addEventListener('click', () => {
       const stripWidth = 614;
       const stripHeight = 1764;
@@ -463,7 +463,7 @@
             overlay.onerror = () => {
               triggerDownload(exportCanvas.toDataURL('image/png'));
             };
-            overlay.src = 'ILYSB-2.png';
+            overlay.src = 'ILYSB-5-chromakey.png';
           }
         };
         img.src = src;
