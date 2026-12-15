@@ -87,7 +87,7 @@
       box-shadow: 0 4px 12px rgba(184, 107, 119, 0.12);
     }
 
-    /* Larger Interactive Strip Container */
+    /* Interactive Strip Container */
     .strip-container {
       position: relative;
       width: min(320px, 85vw);
@@ -223,11 +223,6 @@
     .btn-primary:hover {
       background: #d66b7e;
     }
-    .btn-primary:disabled {
-      background: #d8b4bb;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
 
     .btn-secondary {
       background: #fff;
@@ -280,7 +275,6 @@
     </div>
 
     <div class="controls">
-      <button class="btn btn-primary" id="snap-btn">Take Picture</button>
       <button class="btn btn-secondary" id="retake-last-btn" style="display: none;">Retake Last</button>
       <button class="btn btn-primary" id="download-btn" style="display: none;">Download Strip</button>
     </div>
@@ -316,7 +310,6 @@
 
     const liveWrapper = document.getElementById('live-camera-wrapper');
     const video = document.getElementById('webcam');
-    const snapBtn = document.getElementById('snap-btn');
     const retakeLastBtn = document.getElementById('retake-last-btn');
     const downloadBtn = document.getElementById('download-btn');
     const statusText = document.getElementById('status-text');
@@ -330,7 +323,33 @@
     let slotsData = [null, null, null, null];
     let activeSlot = 0;
     let lastTakenSlot = null;
-    let isCountingDown = false;
+    let countdownTimer = null;
+
+    function stopCountdown() {
+      if (countdownTimer !== null) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      countdownEl.textContent = '';
+    }
+
+    function startCountdownForActiveSlot() {
+      stopCountdown();
+      if (activeSlot === null) return;
+
+      let count = 10;
+      countdownEl.textContent = count;
+
+      countdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          countdownEl.textContent = count;
+        } else {
+          stopCountdown();
+          takeSnapshot();
+        }
+      }, 1000);
+    }
 
     async function initCamera() {
       try {
@@ -339,6 +358,9 @@
           audio: false
         });
         video.srcObject = stream;
+        video.onloadedmetadata = () => {
+          startCountdownForActiveSlot();
+        };
       } catch (err) {
         alert("Camera access is needed to take pictures!");
       }
@@ -354,29 +376,9 @@
       }
     }
 
-    // Trigger 10-second countdown inside the active slot
-    snapBtn.addEventListener('click', () => {
-      if (activeSlot === null || isCountingDown) return;
-
-      isCountingDown = true;
-      snapBtn.disabled = true;
-      let count = 10;
-      countdownEl.textContent = count;
-
-      const timer = setInterval(() => {
-        count--;
-        if (count > 0) {
-          countdownEl.textContent = count;
-        } else {
-          clearInterval(timer);
-          countdownEl.textContent = '';
-          takeSnapshot();
-          isCountingDown = false;
-        }
-      }, 1000);
-    });
-
     function takeSnapshot() {
+      if (activeSlot === null) return;
+
       flashEl.classList.add('active');
       setTimeout(() => flashEl.classList.remove('active'), 150);
 
@@ -407,11 +409,12 @@
       ctx.restore();
 
       const dataUrl = captureCanvas.toDataURL('image/png');
-      slotsData[activeSlot] = dataUrl;
-      lastTakenSlot = activeSlot;
+      const completedSlot = activeSlot;
+      slotsData[completedSlot] = dataUrl;
+      lastTakenSlot = completedSlot;
 
-      const slotDiv = document.getElementById(`slot-${activeSlot}`);
-      const slotImg = document.getElementById(`img-${activeSlot}`);
+      const slotDiv = document.getElementById(`slot-${completedSlot}`);
+      const slotImg = document.getElementById(`img-${completedSlot}`);
       slotImg.src = dataUrl;
       slotImg.style.display = 'block';
       slotDiv.classList.add('has-photo');
@@ -419,21 +422,23 @@
       const nextEmpty = slotsData.findIndex(item => item === null);
       activeSlot = nextEmpty !== -1 ? nextEmpty : null;
 
-      updateUIState();
+      updateUIState(true);
     }
 
     retakeLastBtn.addEventListener('click', () => {
-      if (lastTakenSlot === null || isCountingDown) return;
-      clearSingleSlot(lastTakenSlot);
+      if (lastTakenSlot === null) return;
+      const target = lastTakenSlot;
       lastTakenSlot = null;
+      clearSingleSlot(target);
     });
 
     function selectSlotToRetake(index) {
-      if (isCountingDown || slotsData[index] === null) return;
+      if (slotsData[index] === null) return;
       clearSingleSlot(index);
     }
 
     function clearSingleSlot(index) {
+      stopCountdown();
       slotsData[index] = null;
       activeSlot = index;
 
@@ -443,10 +448,10 @@
       slotImg.style.display = 'none';
       slotDiv.classList.remove('has-photo');
 
-      updateUIState();
+      updateUIState(true);
     }
 
-    function updateUIState() {
+    function updateUIState(shouldStartCountdown = false) {
       const filledCount = slotsData.filter(item => item !== null).length;
 
       for (let i = 0; i < 4; i++) {
@@ -461,11 +466,12 @@
 
       if (activeSlot !== null) {
         statusText.textContent = `Picture ${activeSlot + 1} of 4`;
-        snapBtn.style.display = 'inline-flex';
-        snapBtn.disabled = false;
+        if (shouldStartCountdown) {
+          startCountdownForActiveSlot();
+        }
       } else {
+        stopCountdown();
         statusText.textContent = 'Strip Complete!';
-        snapBtn.style.display = 'none';
       }
 
       downloadBtn.style.display = (filledCount === 4) ? 'inline-flex' : 'none';
