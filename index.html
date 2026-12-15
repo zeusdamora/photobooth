@@ -69,81 +69,122 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 900px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 40px;
-    }
-
-    /* Left Side: Live Camera Booth */
-    .booth-section {
+      max-width: 520px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      width: 100%;
-      max-width: 400px;
+      gap: 18px;
     }
 
     .step-badge {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       color: #b86b77;
       background: #fff5f7;
-      padding: 8px 24px;
+      padding: 8px 26px;
       border-radius: 50px;
       border: 2px solid #f2c2ca;
       box-shadow: 0 4px 12px rgba(184, 107, 119, 0.12);
     }
 
-    .helper-hint {
-      font-size: 0.8rem;
-      color: #9e656f;
-      text-align: center;
-    }
-
-    .viewfinder {
+    /* Larger Interactive Strip Container */
+    .strip-container {
       position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #1a1214;
-      border-radius: 16px;
+      width: min(320px, 85vw);
+      aspect-ratio: 307 / 882;
+      background: #fadadd;
+      border-radius: 6px;
+      box-shadow: 0 18px 45px rgba(107, 62, 70, 0.25);
       overflow: hidden;
-      border: 5px solid #f2b8c2;
-      box-shadow: 0 12px 30px rgba(184, 107, 119, 0.25);
     }
 
-    video {
+    .slot {
+      position: absolute;
+      left: 8.14%;
+      width: 83.72%;
+      height: 19.95%;
+      background: #ffffff;
+      overflow: hidden;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    .slot.active-target {
+      outline: 3px solid #e07a8c;
+      outline-offset: -3px;
+      cursor: default;
+    }
+
+    .slot.has-photo:hover::after {
+      content: 'Retake';
+      position: absolute;
+      inset: 0;
+      background: rgba(107, 62, 70, 0.55);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .slot img,
+    .slot video {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform: scaleX(-1);
     }
 
-    .flash {
+    .slot img {
+      display: none;
+    }
+
+    .slot video {
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    #slot-0 { top: 7.48%; }
+    #slot-1 { top: 28.91%; }
+    #slot-2 { top: 50.34%; }
+    #slot-3 { top: 71.77%; }
+
+    /* Countdown & Flash inside the active slot */
+    .slot-countdown {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 3.5rem;
+      color: #fff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .slot-flash {
       position: absolute;
       inset: 0;
       background: #fff;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.15s ease-out;
+      z-index: 5;
     }
-    .flash.active {
-      opacity: 0.85;
+    .slot-flash.active {
+      opacity: 0.9;
     }
 
-    .countdown {
+    .strip-overlay {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 5rem;
-      color: #fff;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 2;
       pointer-events: none;
     }
 
@@ -159,7 +200,7 @@
     .btn {
       font-family: 'Fredoka', sans-serif;
       font-size: 1.05rem;
-      padding: 14px 24px;
+      padding: 14px 26px;
       border-radius: 50px;
       border: none;
       cursor: pointer;
@@ -197,87 +238,10 @@
       background: #fff7f9;
     }
 
-    /* Right Side: Live Photobooth Strip Preview */
-    .strip-section {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .strip-container {
-      position: relative;
-      width: 240px;
-      aspect-ratio: 307 / 882;
-      background: #fadadd;
-      border-radius: 4px;
-      box-shadow: 0 15px 40px rgba(107, 62, 70, 0.25);
-      overflow: hidden;
-    }
-
-    .slot {
-      position: absolute;
-      left: 8.14%;
-      width: 83.72%;
-      height: 19.95%;
-      background: #ffffff;
-      overflow: hidden;
-      z-index: 1;
-      cursor: pointer;
-      transition: outline 0.2s ease;
-    }
-
-    .slot.active-target {
-      outline: 3px solid #e07a8c;
-      outline-offset: -3px;
-    }
-
-    .slot:hover::after {
-      content: 'Retake';
-      position: absolute;
-      inset: 0;
-      background: rgba(107, 62, 70, 0.55);
-      color: #fff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .slot.has-photo:hover::after {
-      opacity: 1;
-    }
-
-    .slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-
-    #slot-0 { top: 7.48%; }
-    #slot-1 { top: 28.91%; }
-    #slot-2 { top: 50.34%; }
-    #slot-3 { top: 71.77%; }
-
-    .strip-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: fill;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .action-buttons {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
+    .helper-hint {
+      font-size: 0.82rem;
+      color: #9e656f;
+      text-align: center;
     }
   </style>
 </head>
@@ -287,38 +251,40 @@
   <div class="hearts-bg" id="hearts-bg"></div>
 
   <div class="app-wrapper">
-    <!-- Camera Section -->
-    <div class="booth-section">
-      <div class="step-badge" id="status-text">Picture 1 of 4</div>
+    <div class="step-badge" id="status-text">Picture 1 of 4</div>
 
-      <div class="viewfinder">
+    <!-- Interactive Strip with Live Camera Inside Active Slot -->
+    <div class="strip-container" id="strip-preview">
+      <div class="slot active-target" id="slot-0" onclick="selectSlotToRetake(0)">
+        <img id="img-0" alt="Slot 1" />
+      </div>
+      <div class="slot" id="slot-1" onclick="selectSlotToRetake(1)">
+        <img id="img-1" alt="Slot 2" />
+      </div>
+      <div class="slot" id="slot-2" onclick="selectSlotToRetake(2)">
+        <img id="img-2" alt="Slot 3" />
+      </div>
+      <div class="slot" id="slot-3" onclick="selectSlotToRetake(3)">
+        <img id="img-3" alt="Slot 4" />
+      </div>
+
+      <!-- Live Camera & Overlays (dynamically moved into the active slot) -->
+      <div id="live-camera-wrapper" style="width: 100%; height: 100%; position: relative;">
         <video id="webcam" autoplay playsinline muted></video>
-        <div class="countdown" id="countdown"></div>
-        <div class="flash" id="flash"></div>
+        <div class="slot-countdown" id="countdown"></div>
+        <div class="slot-flash" id="flash"></div>
       </div>
 
-      <div class="controls">
-        <button class="btn btn-primary" id="snap-btn">Take Picture</button>
-        <button class="btn btn-secondary" id="retake-last-btn" style="display: none;">Retake Last</button>
-      </div>
-      <p class="helper-hint" id="hint-text" style="display: none;">Tip: Click any picture on the strip to retake just that one</p>
+      <img src="ILYSB-5-chromakey.png" class="strip-overlay" id="template-img" alt="ILYSB Strip Frame" />
     </div>
 
-    <!-- Photobooth Strip Preview & Download -->
-    <div class="strip-section">
-      <div class="strip-container" id="strip-preview">
-        <div class="slot active-target" id="slot-0" onclick="selectSlotToRetake(0)"><img id="img-0" alt="Slot 1" /></div>
-        <div class="slot" id="slot-1" onclick="selectSlotToRetake(1)"><img id="img-1" alt="Slot 2" /></div>
-        <div class="slot" id="slot-2" onclick="selectSlotToRetake(2)"><img id="img-2" alt="Slot 3" /></div>
-        <div class="slot" id="slot-3" onclick="selectSlotToRetake(3)"><img id="img-3" alt="Slot 4" /></div>
-        
-        <img src="ILYSB-5-chromakey.png" class="strip-overlay" id="template-img" alt="ILYSB Strip Frame" />
-      </div>
-
-      <div class="action-buttons" id="done-actions" style="display: none;">
-        <button class="btn btn-primary" id="download-btn">Download Strip</button>
-      </div>
+    <div class="controls">
+      <button class="btn btn-primary" id="snap-btn">Take Picture</button>
+      <button class="btn btn-secondary" id="retake-last-btn" style="display: none;">Retake Last</button>
+      <button class="btn btn-primary" id="download-btn" style="display: none;">Download Strip</button>
     </div>
+
+    <p class="helper-hint" id="hint-text" style="display: none;">Tip: Click any picture on the strip to retake just that one</p>
   </div>
 
   <canvas id="capture-canvas" style="display: none;"></canvas>
@@ -347,11 +313,11 @@
 
     createDroppingHearts();
 
+    const liveWrapper = document.getElementById('live-camera-wrapper');
     const video = document.getElementById('webcam');
     const snapBtn = document.getElementById('snap-btn');
     const retakeLastBtn = document.getElementById('retake-last-btn');
     const downloadBtn = document.getElementById('download-btn');
-    const doneActions = document.getElementById('done-actions');
     const statusText = document.getElementById('status-text');
     const hintText = document.getElementById('hint-text');
     const countdownEl = document.getElementById('countdown');
@@ -374,6 +340,17 @@
         video.srcObject = stream;
       } catch (err) {
         alert("Camera access is needed to take pictures!");
+      }
+    }
+
+    // Move the live video element into whichever slot is currently active
+    function mountCameraToActiveSlot() {
+      if (activeSlot !== null) {
+        const targetSlot = document.getElementById(`slot-${activeSlot}`);
+        liveWrapper.style.display = 'block';
+        targetSlot.appendChild(liveWrapper);
+      } else {
+        liveWrapper.style.display = 'none';
       }
     }
 
@@ -403,8 +380,9 @@
       flashEl.classList.add('active');
       setTimeout(() => flashEl.classList.remove('active'), 150);
 
+      // Match exact slot aspect ratio (0.8372 * 307) / (0.1995 * 882) ≈ 1.46
       const targetWidth = 800;
-      const targetHeight = 600;
+      const targetHeight = 548;
       captureCanvas.width = targetWidth;
       captureCanvas.height = targetHeight;
       const ctx = captureCanvas.getContext('2d');
@@ -439,6 +417,7 @@
       slotImg.style.display = 'block';
       slotDiv.classList.add('has-photo');
 
+      // Advance to the next empty slot
       const nextEmpty = slotsData.findIndex(item => item === null);
       activeSlot = nextEmpty !== -1 ? nextEmpty : null;
 
@@ -479,6 +458,8 @@
         el.classList.toggle('active-target', i === activeSlot);
       }
 
+      mountCameraToActiveSlot();
+
       hintText.style.display = filledCount > 0 ? 'block' : 'none';
       retakeLastBtn.style.display = (lastTakenSlot !== null && slotsData[lastTakenSlot] !== null) ? 'inline-flex' : 'none';
 
@@ -491,7 +472,7 @@
         snapBtn.style.display = 'none';
       }
 
-      doneActions.style.display = (filledCount === 4) ? 'flex' : 'none';
+      downloadBtn.style.display = (filledCount === 4) ? 'inline-flex' : 'none';
     }
 
     // Composite all 4 photos + ILYSB-5-chromakey.png overlay and trigger download
@@ -546,6 +527,7 @@
       document.body.removeChild(link);
     }
 
+    mountCameraToActiveSlot();
     initCamera();
   </script>
 </body>
