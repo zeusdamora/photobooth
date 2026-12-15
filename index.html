@@ -343,7 +343,6 @@
       }
     }
 
-    // Move the live video element into whichever slot is currently active
     function mountCameraToActiveSlot() {
       if (activeSlot !== null) {
         const targetSlot = document.getElementById(`slot-${activeSlot}`);
@@ -354,33 +353,35 @@
       }
     }
 
-    // Trigger 3-second countdown then snap into activeSlot
+    // Trigger 10-second countdown then snap into activeSlot
     snapBtn.addEventListener('click', () => {
       if (activeSlot === null || isCountingDown) return;
 
       isCountingDown = true;
       snapBtn.disabled = true;
-      let count = 3;
+      let count = 10;
       countdownEl.textContent = count;
+      snapBtn.textContent = `${count}s...`;
 
       const timer = setInterval(() => {
         count--;
         if (count > 0) {
           countdownEl.textContent = count;
+          snapBtn.textContent = `${count}s...`;
         } else {
           clearInterval(timer);
           countdownEl.textContent = '';
+          snapBtn.textContent = 'Take Picture';
           takeSnapshot();
           isCountingDown = false;
         }
-      }, 800);
+      }, 1000);
     });
 
     function takeSnapshot() {
       flashEl.classList.add('active');
       setTimeout(() => flashEl.classList.remove('active'), 150);
 
-      // Match exact slot aspect ratio (0.8372 * 307) / (0.1995 * 882) ≈ 1.46
       const targetWidth = 800;
       const targetHeight = 548;
       captureCanvas.width = targetWidth;
@@ -417,21 +418,18 @@
       slotImg.style.display = 'block';
       slotDiv.classList.add('has-photo');
 
-      // Advance to the next empty slot
       const nextEmpty = slotsData.findIndex(item => item === null);
       activeSlot = nextEmpty !== -1 ? nextEmpty : null;
 
       updateUIState();
     }
 
-    // Retake only the single most recently captured picture
     retakeLastBtn.addEventListener('click', () => {
       if (lastTakenSlot === null || isCountingDown) return;
       clearSingleSlot(lastTakenSlot);
       lastTakenSlot = null;
     });
 
-    // Click any slot directly on the strip to retake just that one
     function selectSlotToRetake(index) {
       if (isCountingDown || slotsData[index] === null) return;
       clearSingleSlot(index);
@@ -467,6 +465,7 @@
         statusText.textContent = `Picture ${activeSlot + 1} of 4`;
         snapBtn.style.display = 'inline-flex';
         snapBtn.disabled = false;
+        snapBtn.textContent = 'Take Picture';
       } else {
         statusText.textContent = 'Strip Complete!';
         snapBtn.style.display = 'none';
@@ -475,7 +474,6 @@
       downloadBtn.style.display = (filledCount === 4) ? 'inline-flex' : 'none';
     }
 
-    // Composite all 4 photos + ILYSB-5-chromakey.png overlay and trigger download
     downloadBtn.addEventListener('click', () => {
       const stripWidth = 614;
       const stripHeight = 1764;
