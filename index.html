@@ -267,7 +267,7 @@
         <div class="slot" id="slot-2" onclick="selectSlotToRetake(2)"><img id="img-2" alt="Slot 3" /></div>
         <div class="slot" id="slot-3" onclick="selectSlotToRetake(3)"><img id="img-3" alt="Slot 4" /></div>
         
-        <img class="strip-overlay" id="template-img" alt="ILYSB Strip Frame" />
+        <img src="ILYSB-2.png" class="strip-overlay" id="template-img" alt="ILYSB-2 Strip Frame" />
       </div>
 
       <div class="action-buttons" id="done-actions" style="display: none;">
@@ -289,80 +289,14 @@
     const hintText = document.getElementById('hint-text');
     const countdownEl = document.getElementById('countdown');
     const flashEl = document.getElementById('flash');
-    const templateImg = document.getElementById('template-img');
 
     const captureCanvas = document.getElementById('capture-canvas');
     const exportCanvas = document.getElementById('export-canvas');
 
-    // Array of 4 slots (null means empty)
     let slotsData = [null, null, null, null];
     let activeSlot = 0;
     let lastTakenSlot = null;
     let isCountingDown = false;
-    let processedOverlayUrl = null;
-
-    // Automatically punch transparent windows out of ILYSB_2.jpg (or ILYSB.jpg)
-    function prepareTransparentTemplate() {
-      const rawImg = new Image();
-      rawImg.crossOrigin = 'anonymous';
-      rawImg.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = rawImg.naturalWidth;
-        c.height = rawImg.naturalHeight;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(rawImg, 0, 0);
-
-        // Cut out the 4 rectangular photo windows while preserving overlapping pigs/hearts
-        const w = c.width;
-        const h = c.height;
-        const windows = [
-          { x: w * 0.0814, y: h * 0.0748, w: w * 0.8372, h: h * 0.1995 },
-          { x: w * 0.0814, y: h * 0.2891, w: w * 0.8372, h: h * 0.1995 },
-          { x: w * 0.0814, y: h * 0.5034, w: w * 0.8372, h: h * 0.1995 },
-          { x: w * 0.0814, y: h * 0.7177, w: w * 0.8372, h: h * 0.1995 }
-        ];
-
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-
-        // Only clear the sky blue & hill green pixels inside the 4 boxes so the Minecraft pigs & hearts stay intact!
-        windows.forEach(win => {
-          const startX = Math.floor(win.x);
-          const endX = Math.floor(win.x + win.w);
-          const startY = Math.floor(win.y);
-          const endY = Math.floor(win.y + win.h);
-
-          for (let y = startY; y < endY; y++) {
-            for (let x = startX; x < endX; x++) {
-              const i = (y * w + x) * 4;
-              const r = data[i];
-              const g = data[i + 1];
-              const b = data[i + 2];
-
-              // Detect sky blue / white cloud / hill green inside window bounds
-              const isSkyOrCloud = (b > 215 && g > 215 && r > 190);
-              const isGreenHill = (g > r + 25 && g > b + 40);
-
-              if (isSkyOrCloud || isGreenHill) {
-                data[i + 3] = 0; // Set alpha to transparent
-              }
-            }
-          }
-        });
-
-        ctx.putImageData(imgData, 0, 0);
-        processedOverlayUrl = c.toDataURL('image/png');
-        templateImg.src = processedOverlayUrl;
-      };
-
-      // Try ILYSB_2.jpg first, fallback to ILYSB.jpg
-      rawImg.onerror = () => {
-        if (!rawImg.src.endsWith('ILYSB.jpg')) {
-          rawImg.src = 'ILYSB.jpg';
-        }
-      };
-      rawImg.src = 'ILYSB_2.jpg';
-    }
 
     async function initCamera() {
       try {
@@ -438,7 +372,6 @@
       slotImg.style.display = 'block';
       slotDiv.classList.add('has-photo');
 
-      // Find next empty slot, if any
       const nextEmpty = slotsData.findIndex(item => item === null);
       activeSlot = nextEmpty !== -1 ? nextEmpty : null;
 
@@ -474,7 +407,6 @@
     function updateUIState() {
       const filledCount = slotsData.filter(item => item !== null).length;
 
-      // Highlight the currently targeted slot on the strip
       for (let i = 0; i < 4; i++) {
         const el = document.getElementById(`slot-${i}`);
         el.classList.toggle('active-target', i === activeSlot);
@@ -495,7 +427,7 @@
       doneActions.style.display = (filledCount === 4) ? 'flex' : 'none';
     }
 
-    // Download final strip
+    // Composite all 4 photos + ILYSB-2.png overlay and trigger download
     downloadBtn.addEventListener('click', () => {
       const stripWidth = 614;
       const stripHeight = 1764;
@@ -523,6 +455,7 @@
 
           if (loadedCount === 4) {
             const overlay = new Image();
+            overlay.crossOrigin = 'anonymous';
             overlay.onload = () => {
               ctx.drawImage(overlay, 0, 0, stripWidth, stripHeight);
               triggerDownload(exportCanvas.toDataURL('image/png'));
@@ -530,7 +463,7 @@
             overlay.onerror = () => {
               triggerDownload(exportCanvas.toDataURL('image/png'));
             };
-            overlay.src = processedOverlayUrl || templateImg.src;
+            overlay.src = 'ILYSB-2.png';
           }
         };
         img.src = src;
@@ -546,7 +479,6 @@
       document.body.removeChild(link);
     }
 
-    prepareTransparentTemplate();
     initCamera();
   </script>
 </body>
