@@ -7,6 +7,32 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap');
 
+    :root {
+      --bg-color: #ffe8ec;
+      --text-color: #6b3e46;
+      --badge-bg: #fff5f7;
+      --badge-border: #f2c2ca;
+      --badge-text: #b86b77;
+      --accent: #e07a8c;
+      --accent-dark: #b85869;
+      --strip-bg: #fadadd;
+      --slot-bg: #ffffff;
+      --hint-color: #9e656f;
+    }
+
+    body.theme-doom {
+      --bg-color: #16301b;
+      --text-color: #e6f4e8;
+      --badge-bg: #1f4426;
+      --badge-border: #4ea859;
+      --badge-text: #d7f7dc;
+      --accent: #3d8e47;
+      --accent-dark: #255a2b;
+      --strip-bg: #1b4d22;
+      --slot-bg: #000000;
+      --hint-color: #a9d9b0;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -14,8 +40,8 @@
     }
 
     body {
-      background-color: #ffe8ec;
-      color: #6b3e46;
+      background-color: var(--bg-color);
+      color: var(--text-color);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -25,10 +51,11 @@
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
       position: relative;
+      transition: background-color 0.4s ease, color 0.4s ease;
     }
 
-    /* Dropping Heart Particles Background */
-    .hearts-bg {
+    /* Falling Particles Background */
+    .particles-bg {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -36,16 +63,15 @@
       overflow: hidden;
     }
 
-    .heart-particle {
+    .particle {
       position: absolute;
       top: -10%;
-      color: #e07a8c;
       opacity: 0;
       user-select: none;
-      animation: dropHeart linear infinite;
+      animation: dropParticle linear infinite;
     }
 
-    @keyframes dropHeart {
+    @keyframes dropParticle {
       0% {
         transform: translateY(-10vh) translateX(0px) rotate(0deg) scale(0.9);
         opacity: 0;
@@ -73,18 +99,49 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
+    }
+
+    /* Frame Selector Switcher */
+    .frame-selector {
+      display: flex;
+      gap: 8px;
+      background: var(--badge-bg);
+      padding: 6px;
+      border-radius: 50px;
+      border: 2px solid var(--badge-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .frame-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 50px;
+      border: none;
+      background: transparent;
+      color: var(--badge-text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .frame-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 
     .step-badge {
       font-family: 'Fredoka', sans-serif;
       font-size: 1.35rem;
-      color: #b86b77;
-      background: #fff5f7;
+      color: var(--badge-text);
+      background: var(--badge-bg);
       padding: 8px 26px;
       border-radius: 50px;
-      border: 2px solid #f2c2ca;
-      box-shadow: 0 4px 12px rgba(184, 107, 119, 0.12);
+      border: 2px solid var(--badge-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s ease;
     }
 
     /* Interactive Strip Container */
@@ -92,25 +149,25 @@
       position: relative;
       width: min(320px, 85vw);
       aspect-ratio: 307 / 882;
-      background: #fadadd;
+      background: var(--strip-bg);
       border-radius: 6px;
-      box-shadow: 0 18px 45px rgba(107, 62, 70, 0.25);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
       overflow: hidden;
+      transition: background-color 0.4s ease;
     }
 
     .slot {
       position: absolute;
-      left: 8.14%;
-      width: 83.72%;
-      height: 19.95%;
-      background: #ffffff;
+      background: var(--slot-bg);
       overflow: hidden;
       z-index: 1;
       cursor: pointer;
+      transform-origin: center center;
+      transition: outline 0.2s ease, background-color 0.4s ease;
     }
 
     .slot.active-target {
-      outline: 3px solid #e07a8c;
+      outline: 3px solid var(--accent);
       outline-offset: -3px;
       cursor: default;
     }
@@ -119,7 +176,7 @@
       content: 'Retake';
       position: absolute;
       inset: 0;
-      background: rgba(107, 62, 70, 0.55);
+      background: rgba(0, 0, 0, 0.55);
       color: #fff;
       font-family: 'Fredoka', sans-serif;
       font-size: 1.05rem;
@@ -144,11 +201,6 @@
       transform: scaleX(-1);
       display: block;
     }
-
-    #slot-0 { top: 7.48%; }
-    #slot-1 { top: 28.91%; }
-    #slot-2 { top: 50.34%; }
-    #slot-3 { top: 71.77%; }
 
     /* Subtle 20% Opacity Countdown Inside Active Frame */
     .slot-countdown {
@@ -216,37 +268,38 @@
     }
 
     .btn-primary {
-      background: #e07a8c;
+      background: var(--accent);
       color: #fff;
-      box-shadow: 0 5px 0 #b85869, 0 8px 20px rgba(224, 122, 140, 0.35);
-    }
-    .btn-primary:hover {
-      background: #d66b7e;
+      box-shadow: 0 5px 0 var(--accent-dark), 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
     .btn-secondary {
-      background: #fff;
-      color: #b86b77;
-      border: 2px solid #f2c2ca;
-      box-shadow: 0 4px 12px rgba(184, 107, 119, 0.12);
-    }
-    .btn-secondary:hover {
-      background: #fff7f9;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 2px solid var(--badge-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
     .helper-hint {
       font-size: 0.82rem;
-      color: #9e656f;
+      color: var(--hint-color);
       text-align: center;
+      transition: color 0.4s ease;
     }
   </style>
 </head>
 <body>
 
-  <!-- Dropping Heart Particles -->
-  <div class="hearts-bg" id="hearts-bg"></div>
+  <!-- Falling Particles Background -->
+  <div class="particles-bg" id="particles-bg"></div>
 
   <div class="app-wrapper">
+    <!-- Frame Picker -->
+    <div class="frame-selector">
+      <button class="frame-btn active" id="pick-pig" onclick="switchFrame('pig')">Pig Frame</button>
+      <button class="frame-btn" id="pick-doom" onclick="switchFrame('doom')">Secret Wars</button>
+    </div>
+
     <div class="step-badge" id="status-text">Picture 1 of 4</div>
 
     <!-- Interactive Strip with Live Camera Inside Active Slot -->
@@ -271,7 +324,7 @@
         <div class="slot-flash" id="flash"></div>
       </div>
 
-      <img src="ILYSB-5-chromakey.png" class="strip-overlay" id="template-img" alt="ILYSB Strip Frame" />
+      <img src="ILYSB-5-chromakey.png" class="strip-overlay" id="template-img" alt="Photobooth Strip Frame" />
     </div>
 
     <div class="controls">
@@ -286,28 +339,42 @@
   <canvas id="export-canvas" style="display: none;"></canvas>
 
   <script>
-    const heartsBg = document.getElementById('hearts-bg');
-    const heartShapes = ['♥', '♡'];
-    const heartColors = ['#e07a8c', '#d66b7e', '#f29cb0', '#c95b70'];
-
-    function createDroppingHearts() {
-      const totalHearts = 22;
-      for (let i = 0; i < totalHearts; i++) {
-        const heart = document.createElement('span');
-        heart.className = 'heart-particle';
-        heart.textContent = heartShapes[i % heartShapes.length];
-        heart.style.left = `${Math.random() * 100}%`;
-        heart.style.fontSize = `${14 + Math.random() * 18}px`;
-        heart.style.color = heartColors[i % heartColors.length];
-        const duration = 7 + Math.random() * 8;
-        heart.style.animationDuration = `${duration}s`;
-        heart.style.animationDelay = `${Math.random() * duration}s`;
-        heartsBg.appendChild(heart);
+    // Frame configurations (coordinates in % of strip width/height)
+    const frames = {
+      pig: {
+        file: 'ILYSB-5-chromakey.png',
+        downloadName: 'ILYSB-pig-photobooth.png',
+        bodyClass: '',
+        stripBg: '#fadadd',
+        particles: ['♥', '♡'],
+        particleColors: ['#e07a8c', '#d66b7e', '#f29cb0', '#c95b70'],
+        slots: [
+          { left: 8.14, top: 7.48, width: 83.72, height: 19.95, rotate: 0 },
+          { left: 8.14, top: 28.91, width: 83.72, height: 19.95, rotate: 0 },
+          { left: 8.14, top: 50.34, width: 83.72, height: 19.95, rotate: 0 },
+          { left: 8.14, top: 71.77, width: 83.72, height: 19.95, rotate: 0 }
+        ]
+      },
+      doom: {
+        file: 'ILYSB-6-chromakey-2.png',
+        downloadName: 'ILYSB-secret-wars-photobooth.png',
+        bodyClass: 'theme-doom',
+        stripBg: '#1b4d22',
+        particles: ['⚡', '✦', '●'],
+        particleColors: ['#6fdc7e', '#a9f5b3', '#e5f95f', '#4ea859'],
+        slots: [
+          { left: 8.5, top: 15.8, width: 83.5, height: 17.5, rotate: -3.2 },
+          { left: 8.5, top: 35.8, width: 83.5, height: 17.5, rotate: 2.2 },
+          { left: 7.5, top: 56.4, width: 85.0, height: 17.8, rotate: -2.0 },
+          { left: 8.0, top: 77.2, width: 83.0, height: 16.5, rotate: 0 }
+        ]
       }
-    }
+    };
 
-    createDroppingHearts();
+    let currentFrameKey = 'pig';
 
+    const particlesBg = document.getElementById('particles-bg');
+    const templateImg = document.getElementById('template-img');
     const liveWrapper = document.getElementById('live-camera-wrapper');
     const video = document.getElementById('webcam');
     const retakeLastBtn = document.getElementById('retake-last-btn');
@@ -324,6 +391,49 @@
     let activeSlot = 0;
     let lastTakenSlot = null;
     let countdownTimer = null;
+
+    function createParticles(config) {
+      particlesBg.innerHTML = '';
+      const total = 22;
+      for (let i = 0; i < total; i++) {
+        const p = document.createElement('span');
+        p.className = 'particle';
+        p.textContent = config.particles[i % config.particles.length];
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.fontSize = `${14 + Math.random() * 18}px`;
+        p.style.color = config.particleColors[i % config.particleColors.length];
+        const duration = 7 + Math.random() * 8;
+        p.style.animationDuration = `${duration}s`;
+        p.style.animationDelay = `${Math.random() * duration}s`;
+        particlesBg.appendChild(p);
+      }
+    }
+
+    function applyFrameLayout(frameKey) {
+      const config = frames[frameKey];
+      document.body.className = config.bodyClass;
+      templateImg.src = config.file;
+
+      document.getElementById('pick-pig').classList.toggle('active', frameKey === 'pig');
+      document.getElementById('pick-doom').classList.toggle('active', frameKey === 'doom');
+
+      config.slots.forEach((s, i) => {
+        const el = document.getElementById(`slot-${i}`);
+        el.style.left = `${s.left}%`;
+        el.style.top = `${s.top}%`;
+        el.style.width = `${s.width}%`;
+        el.style.height = `${s.height}%`;
+        el.style.transform = `rotate(${s.rotate}deg)`;
+      });
+
+      createParticles(config);
+    }
+
+    function switchFrame(frameKey) {
+      if (currentFrameKey === frameKey) return;
+      currentFrameKey = frameKey;
+      applyFrameLayout(frameKey);
+    }
 
     function stopCountdown() {
       if (countdownTimer !== null) {
@@ -478,28 +588,34 @@
     }
 
     downloadBtn.addEventListener('click', () => {
+      const config = frames[currentFrameKey];
       const stripWidth = 614;
       const stripHeight = 1764;
       exportCanvas.width = stripWidth;
       exportCanvas.height = stripHeight;
       const ctx = exportCanvas.getContext('2d');
 
-      ctx.fillStyle = '#fadadd';
+      ctx.fillStyle = config.stripBg;
       ctx.fillRect(0, 0, stripWidth, stripHeight);
-
-      const slots = [
-        { x: stripWidth * 0.0814, y: stripHeight * 0.0748, w: stripWidth * 0.8372, h: stripHeight * 0.1995 },
-        { x: stripWidth * 0.0814, y: stripHeight * 0.2891, w: stripWidth * 0.8372, h: stripHeight * 0.1995 },
-        { x: stripWidth * 0.0814, y: stripHeight * 0.5034, w: stripWidth * 0.8372, h: stripHeight * 0.1995 },
-        { x: stripWidth * 0.0814, y: stripHeight * 0.7177, w: stripWidth * 0.8372, h: stripHeight * 0.1995 }
-      ];
 
       let loadedCount = 0;
       slotsData.forEach((src, index) => {
         const img = new Image();
         img.onload = () => {
-          const s = slots[index];
-          ctx.drawImage(img, s.x, s.y, s.w, s.h);
+          const s = config.slots[index];
+          const x = (s.left / 100) * stripWidth;
+          const y = (s.top / 100) * stripHeight;
+          const w = (s.width / 100) * stripWidth;
+          const h = (s.height / 100) * stripHeight;
+          const cx = x + w / 2;
+          const cy = y + h / 2;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate((s.rotate * Math.PI) / 180);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+          ctx.restore();
+
           loadedCount++;
 
           if (loadedCount === 4) {
@@ -507,27 +623,28 @@
             overlay.crossOrigin = 'anonymous';
             overlay.onload = () => {
               ctx.drawImage(overlay, 0, 0, stripWidth, stripHeight);
-              triggerDownload(exportCanvas.toDataURL('image/png'));
+              triggerDownload(exportCanvas.toDataURL('image/png'), config.downloadName);
             };
             overlay.onerror = () => {
-              triggerDownload(exportCanvas.toDataURL('image/png'));
+              triggerDownload(exportCanvas.toDataURL('image/png'), config.downloadName);
             };
-            overlay.src = 'ILYSB-5-chromakey.png';
+            overlay.src = config.file;
           }
         };
         img.src = src;
       });
     });
 
-    function triggerDownload(dataUrl) {
+    function triggerDownload(dataUrl, filename) {
       const link = document.createElement('a');
-      link.download = 'ILYSB-photobooth.png';
+      link.download = filename;
       link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     }
 
+    applyFrameLayout(currentFrameKey);
     mountCameraToActiveSlot();
     initCamera();
   </script>
